@@ -1,7 +1,7 @@
 import wx
 from port_panel import PortPanel
 from sub_panel import SubPanel
-from gui_circuit_model import GuiCircuitModel
+from gui_circuit_model import GuiCircuitModel, MockUpOptions
 
 
 class LoopList(wx.Panel):
@@ -127,9 +127,6 @@ class LoopList(wx.Panel):
         source = event.GetEventObject()
 
         subpanel = self.subpanels[-1]
-        if not source == subpanel.combobox:
-            if subpanel.combobox2 and not source == subpanel.combobox2:
-                raise
         source_index = -1
         for i, panel in enumerate(self.list.GetChildren()):
             if panel.GetWindow() == subpanel:
@@ -143,30 +140,67 @@ class LoopList(wx.Panel):
             self.on_last_nets_changed()
 
         if subpanel.combobox2:
-            if not subpanel.combobox2.GetValue():
+            mode = subpanel.combobox2.GetValue()
+            if not mode:
                 subpanel.combobox2.Bind(wx.EVT_COMBOBOX, self.on_sub_selection)
                 event.Skip()
                 return
+            #elif source == subpanel.combobox2 and value == MockUpOptions.net_based.name:
+            #    gcm = GuiCircuitModel.get_instance()
+            #    nets = gcm.get_nets_on_component(subpanel.combobox.GetValue())
+            #    for net in self.used_nets:
+            #        if net in nets:
+            #            nets.remove(net)
+            #    combobox = subpanel.expand_options([self.last_net], nets)
+            #    combobox.Bind(wx.EVT_COMBOBOX, self.on_sub_selection)
+            #    self.Layout()
+            #    self.Fit()
+            #    self.GetParent().FitInside()
+            #    event.Skip()
+            #    return
+            elif source == subpanel.combobox2 and mode == MockUpOptions.pin_based.name:
+                gcm = GuiCircuitModel.get_instance()
+                component = subpanel.combobox.GetValue()
+                pins_w_nets = gcm.get_component_pins_w_nets(component)
+                left  = [pin for pin, net in pins_w_nets if net == self.last_net]
+                right = [pin for pin, net in pins_w_nets if net != self.last_net]
+                subpanel.expand_options(left, right, self.on_sub_selection)
+                #subpanel.right_combobox.Bind(wx.EVT_COMBOBOX, self.on_sub_selection)
+                #subpanel.left_combobox.Bind(wx.EVT_COMBOBOX, self.on_sub_selection)
+                self.Layout()
+                self.Fit()
+                self.GetParent().FitInside()
+                event.Skip()
+                return
+            elif source == subpanel.combobox2:
+                subpanel.reduce_options()
+                self.Layout()
 
         if self.closed:
             return
-
-        subpanel.Disable()
 
         new_subpanel = None
 
         if subpanel.combobox2: # is component
             gcm = GuiCircuitModel.get_instance()
-            nets = gcm.get_nets_on_component(subpanel.combobox.GetValue())
-            for net in self.used_nets:
-                if net in nets:
-                    nets.remove(net)
-            new_subpanel = SubPanel(self.scroll, "Net", nets)
+            if subpanel.combobox2.GetValue() == MockUpOptions.pin_based.name:
+                if not subpanel.left_combobox.GetValue() or not subpanel.right_combobox.GetValue():
+                    event.Skip()
+                    return
+                net = gcm.get_net_of_component_pin(subpanel.combobox.GetValue(), subpanel.right_combobox.GetValue())
+                new_subpanel = SubPanel(self.scroll, "Net", [net])
+            else:
+                nets = gcm.get_nets_on_component(subpanel.combobox.GetValue())
+                for net in self.used_nets:
+                    if net in nets:
+                        nets.remove(net)
+                new_subpanel = SubPanel(self.scroll, "Net", nets)
         else:
             gcm = GuiCircuitModel.get_instance()
             components = gcm.get_components_in_net(subpanel.combobox.GetValue())
             new_subpanel = SubPanel(self.scroll, "Component", components, gcm.get_mockup_options_for_components(components))
 
+        subpanel.Disable()
         new_subpanel.combobox.Bind(wx.EVT_COMBOBOX, self.on_sub_selection)
         new_subpanel.close_button.Bind(wx.EVT_BUTTON, self.on_subpanel_close)
         self.subpanels.append(new_subpanel)

@@ -28,6 +28,8 @@ class ViaMode(Enum):
 class MockUpOptions(Enum):
     mock_up = 0
     direct = 1
+    net_based = 2
+    pin_based = 3
 
 @dataclass
 class CopperZone():

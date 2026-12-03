@@ -120,6 +120,9 @@ class GuiCircuitModel():
             options: list[MockUpOptions] = []
             if len(fpi.definition.pads) == 2:
                 options.append(MockUpOptions.direct)
+            else:
+                options.append(MockUpOptions.net_based)
+                options.append(MockUpOptions.pin_based)
             graphic_shapes = fpi.definition.shapes
             for shape in graphic_shapes:
                 if layer == shape.layer:
@@ -171,3 +174,10 @@ class GuiCircuitModel():
 
     def get_component_pin_dict(self) -> dict[str, list[str]]:
         return self.pins_of_component
+
+    def get_component_pins_w_nets(self, component: str) -> list[tuple[str, str]]:
+        l = []
+        for pin in self.pins_of_component[component]:
+            net = self.net_of_component_pin[component, pin]
+            l.append((pin, net))
+        return l

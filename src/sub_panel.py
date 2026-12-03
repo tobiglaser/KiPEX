@@ -5,23 +5,24 @@ import wx
 class SubPanel(wx.Panel):
     def __init__(self, parent: wx.Window, text: str = "", choices: list[str] = [], second_choices: dict[str, list[str]] = {}) -> None:
         super().__init__(parent)
-        border = wx.StaticBoxSizer(wx.HORIZONTAL, self, text)
-        self.SetSizer(border)
-        self.combobox = wx.ComboBox(self, style=wx.CB_READONLY | wx.CB_SORT, value="", choices=choices)
-        border.Add(self.combobox, 1, wx.ALL | wx.EXPAND, 5)
+        self.border: wx.StaticBoxSizer = wx.StaticBoxSizer(wx.VERTICAL, self, text)
+        self.top_sizer = wx.BoxSizer(wx.HORIZONTAL)
+        self.border.Add(self.top_sizer, 1, wx.EXPAND)
+        self.bottom_sizer = None
+        self.SetSizer(self.border)
+        self.combobox = wx.ComboBox(self.border.GetStaticBox(), style=wx.CB_READONLY | wx.CB_SORT, value="", choices=choices)
+        self.top_sizer.Add(self.combobox, 1, wx.ALL | wx.EXPAND, 5)
         self.second_coices = second_choices
 
         self.combobox2 = None
         if second_choices:
-            self.combobox2 = wx.ComboBox(self, style=wx.CB_READONLY | wx.CB_SORT, value="")
+            self.combobox2 = wx.ComboBox(self.border.GetStaticBox(), style=wx.CB_READONLY | wx.CB_SORT, value="")
             self.combobox.Bind(wx.EVT_COMBOBOX, self.on_component_select)
             self.combobox2.Disable()
-            #if len(second_choices) == 1:
-            #    self.combobox2.SetValue(second_choices[0])
-            border.Add(self.combobox2, 1, wx.ALL | wx.EXPAND, 5)
+            self.top_sizer.Add(self.combobox2, 1, wx.ALL | wx.EXPAND, 5)
         
-        self.close_button = wx.BitmapButton.NewCloseButton(self, self.Id)
-        border.Add(self.close_button, 0, wx.ALL | wx.EXPAND, 5)
+        self.close_button = wx.BitmapButton.NewCloseButton(self.border.GetStaticBox(), self.Id)
+        self.top_sizer.Add(self.close_button, 0, wx.ALL | wx.EXPAND, 5)
 
         if len(choices) == 1:
             self.combobox.SetSelection(0)
@@ -44,6 +45,39 @@ class SubPanel(wx.Panel):
         event.Skip()
 
 
+    def expand_options(self, left: list[str], right: list[str], callback = None) -> None:
+        if not self.bottom_sizer:
+            self.bottom_sizer = wx.BoxSizer(wx.HORIZONTAL)
+            self.border.Add(self.bottom_sizer, 1, wx.EXPAND)
+            self.left_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=left)
+            self.bottom_sizer.Add(self.left_combobox, 1, wx.ALL | wx.EXPAND, 5)
+            self.bottom_sizer.Add(wx.StaticText(self.border.GetStaticBox(), label=" - "), 0, wx.ALIGN_CENTER)
+            self.right_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=right)
+            self.bottom_sizer.Add(self.right_combobox, 1, wx.ALL | wx.EXPAND, 5)
+            self.bottom_sizer.AddSpacer(self.close_button.GetSize().Width + 2 * 5)
+            if len(left) == 1:
+                self.left_combobox.SetSelection(0)
+                self.left_combobox.Disable()
+            if len(right) == 1:
+                self.right_combobox.SetSelection(0)
+                self.right_combobox.Disable()
+            if len(left) == 1 and len(right) == 1:
+                command_event = wx.CommandEvent(wx.EVT_COMBOBOX.typeId)
+                command_event.SetEventObject(self.right_combobox)
+                wx.PostEvent(self.right_combobox, command_event)
+        else:
+            self.reduce_options()
+            self.expand_options(left, right)
+        if callback:
+            self.left_combobox.Bind(wx.EVT_COMBOBOX, callback)
+            self.right_combobox.Bind(wx.EVT_COMBOBOX, callback)
+
+    def reduce_options(self) -> None:
+        if self.bottom_sizer:
+            while self.bottom_sizer.GetChildren():
+                self.bottom_sizer.Remove(0)
+            self.border.Remove(self.bottom_sizer)
+            self.bottom_sizer = None
 
 
 
