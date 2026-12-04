@@ -148,7 +148,7 @@ class Translator():
     bridge_default_thickness_mm: float = 0.2
     bridge_default_width_mm: float = 1
     bridging_fp_layer: BoardLayer.ValueType = BoardLayer.BL_User_1
-    bridging_footprints: list[tuple[FootprintInstance, MockUpOptions]] = field(init=False, default_factory=list)
+    bridging_footprints: list[tuple[FootprintInstance, MockUpOptions, list[str]]] = field(init=False, default_factory=list)
 
     def reset(self) -> None:
         self.nets: list[str] = []
@@ -273,12 +273,12 @@ class Translator():
         if net not in self.nets:
             self.nets.append(net)
 
-    def add_loop_footprint(self, reference: str, mode: MockUpOptions) -> None:
+    def add_loop_footprint(self, reference: str, mode: MockUpOptions, pins: list[str] = []) -> None:
         fpis = self.board.get_footprints()
         for fpi in fpis:
             if reference == fpi.reference_field.text.value:
                 if mode == MockUpOptions.direct:
-                    self.bridging_footprints.append((fpi, mode))
+                    self.bridging_footprints.append((fpi, mode, []))
                     return
                 elif mode == MockUpOptions.mock_up:
                     shapes = fpi.definition.shapes
@@ -288,8 +288,11 @@ class Translator():
                             if type(shape) == BoardPolygon:
                                 polycount += len(shape.polygons)
                     if polycount == 1:
-                        self.bridging_footprints.append((fpi, mode))
+                        self.bridging_footprints.append((fpi, mode, []))
                         return
+                elif mode == MockUpOptions.pin_based:
+                    self.bridging_footprints.append((fpi, mode, pins))
+                    return
 
     def stackup(self) -> None:
         stackup = self.board.get_stackup()
@@ -609,9 +612,23 @@ class Translator():
 
 
     def footprints_direct(self, pad_mode: str) -> None:
-        for fp, mode in self.bridging_footprints:
-            if mode != MockUpOptions.direct: continue 
-            if len(fp.definition.pads) != 2: raise
+        for fp, mode, pins in self.bridging_footprints:
+            if mode != MockUpOptions.direct and mode != MockUpOptions.pin_based:
+                continue
+
+            start_pad = None
+            end_pad = None
+            if len(fp.definition.pads) == 2:
+                start_pad = fp.definition.pads[0]
+                end_pad = fp.definition.pads[1]
+            else:
+                if len(pins) != 2: raise
+                for pad in fp.definition.pads:
+                    if pad.number == pins[0]:
+                        start_pad = pad
+                    if pad.number == pins[1]:
+                        end_pad = pad
+            if not start_pad or not end_pad: raise
             
             width, height, thickness = self.get_mockup_parameters(fp)
 
@@ -656,7 +673,7 @@ class Translator():
 
 
     def footprints_mockup(self, pad_mode: str) -> None:
-        for fp, mode in self.bridging_footprints:
+        for fp, mode, pins in self.bridging_footprints:
             if mode != MockUpOptions.mock_up: continue
             bridge_poly = None
             for shape in fp.definition.shapes:
