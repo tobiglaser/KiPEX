@@ -1,3 +1,4 @@
+from __future__ import annotations
 from dataclasses import dataclass, field
 
 from kipy import KiCad
@@ -67,6 +68,7 @@ class GuiCircuitModel():
             inst.pins_of_component[fp_name] = []
             inst.components.append(fp_name)
             for pad in fpi.definition.pads:
+                if not pad.net.name: continue
                 inst.pads_by_padID[pad.id.value] = []
                 inst.components_in_net[pad.net.name].add(fp_name)
                 inst.pins_of_component[fp_name].append(pad.number)
