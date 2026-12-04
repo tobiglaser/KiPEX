@@ -30,6 +30,7 @@ class MockUpOptions(Enum):
     direct = 1
     net_based = 2
     pin_based = 3
+    pin_middle = 4
 
 @dataclass
 class CopperZone():
@@ -290,7 +291,7 @@ class Translator():
                     if polycount == 1:
                         self.bridging_footprints.append((fpi, mode, []))
                         return
-                elif mode == MockUpOptions.pin_based:
+                elif mode == MockUpOptions.pin_based or mode == MockUpOptions.pin_middle:
                     self.bridging_footprints.append((fpi, mode, pins))
                     return
 
@@ -613,7 +614,7 @@ class Translator():
 
     def footprints_direct(self, pad_mode: str) -> None:
         for fp, mode, pins in self.bridging_footprints:
-            if mode != MockUpOptions.direct and mode != MockUpOptions.pin_based:
+            if mode != MockUpOptions.direct and mode != MockUpOptions.pin_based and mode != MockUpOptions.pin_middle:
                 continue
 
             start_pad = None
@@ -635,39 +636,57 @@ class Translator():
             if fp.layer == BoardLayer.BL_B_Cu:
                 height = -height
             
-            start_pad = fp.definition.pads[0]
-            start_pos = Point3D(start_pad.position.x, start_pad.position.y, self.zs[fp.layer])
             start_node = self.find_node_for_bridging(start_pad, fp.layer, pad_mode)
-            end_pad = fp.definition.pads[1]
-            end_pos = Point3D(end_pad.position.x, end_pad.position.y, self.zs[fp.layer])
+            start_pos = start_node.position
             end_node = self.find_node_for_bridging(end_pad, fp.layer, pad_mode)
+            end_pos = end_node.position
+
+            if mode == MockUpOptions.pin_middle:
+                middle_pos = Point3D(fp.position.x, fp.position.y, self.zs[fp.layer])
+            else:
+                middle_pos = (end_pos + start_pos) // 2
             
             start = np.array([start_pos.x, start_pos.y, start_pos.z])
+            middle = np.array([middle_pos.x, middle_pos.y, middle_pos.z])
             end = np.array([end_pos.x, end_pos.y, end_pos.z])
-            dir = (end - start) / np.linalg.norm(end - start)
             z = np.array([0, 0, 1])
-            w_dir = np.cross(dir, z)
-            w_dir = w_dir / np.linalg.norm(w_dir)
-            w_dir = (float(w_dir[0]), float(w_dir[1]), float(w_dir[2]))
+
+            dir1 = (middle - start) / np.linalg.norm(middle - start)
+            w_dir1 = np.cross(dir1, z)
+            w_dir1 = w_dir1 / np.linalg.norm(w_dir1)
+            w_dir1 = (float(w_dir1[0]), float(w_dir1[1]), float(w_dir1[2]))
+            
+            dir2 = (end - middle) / np.linalg.norm(end - middle)
+            w_dir2 = np.cross(dir2, z)
+            w_dir2 = w_dir2 / np.linalg.norm(w_dir2)
+            w_dir2 = (float(w_dir2[0]), float(w_dir2[1]), float(w_dir2[2]))
             # go up
             up_pos = Point3D(start_pos.x, start_pos.y, start_pos.z + height)
             self.node_index += 1
             up_node = Node(self.node_index, "Bridge", up_pos)
             self.nodes[up_pos] = up_node
             self.element_index += 1
-            up_element = Element(self.element_index, start_node, up_node, width, thickness, w_direction=w_dir)
+            up_element = Element(self.element_index, start_node, up_node, width, thickness, w_direction=w_dir1)
             self.elements[start_node.position, up_pos] = up_element
+            # go middle
+            middle_pos = Point3D(middle_pos.x, middle_pos.y, middle_pos.z + height)
+            self.node_index += 1
+            middle_node = Node(self.node_index, "Bridge", middle_pos)
+            self.nodes[middle_pos] = middle_node
+            self.element_index += 1
+            over_element = Element(self.element_index, up_node, middle_node, width, thickness)
+            self.elements[up_pos, middle_pos] = over_element
             # go over
             over_pos = Point3D(end_pos.x, end_pos.y, end_pos.z + height)
             self.node_index += 1
             over_node = Node(self.node_index, "Bridge", over_pos)
             self.nodes[over_pos] = over_node
             self.element_index += 1
-            over_element = Element(self.element_index, up_node, over_node, width, thickness)
-            self.elements[up_pos, over_pos] = over_element
+            over_element = Element(self.element_index, middle_node, over_node, width, thickness)
+            self.elements[middle_pos, over_pos] = over_element
             #go down
             self.element_index += 1
-            down_element = Element(self.element_index, over_node, end_node, width, thickness, w_direction=w_dir)
+            down_element = Element(self.element_index, over_node, end_node, width, thickness, w_direction=w_dir2)
             self.elements[over_pos, end_pos] = down_element
 
 

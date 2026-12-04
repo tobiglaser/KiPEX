@@ -149,7 +149,7 @@ class App(wx.App):
                         component = subpanel.combobox.GetValue()
                         mode = subpanel.combobox2.GetValue()
                         mode = MockUpOptions[mode]
-                        if mode == MockUpOptions.pin_based:
+                        if mode == MockUpOptions.pin_based or mode == MockUpOptions.pin_middle:
                             pinA = subpanel.left_combobox.GetValue()
                             pinB = subpanel.right_combobox.GetValue()
                             self.translator.add_loop_footprint(component, mode, [pinA, pinB])

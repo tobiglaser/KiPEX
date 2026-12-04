@@ -123,6 +123,7 @@ class GuiCircuitModel():
             else:
                 options.append(MockUpOptions.net_based)
                 options.append(MockUpOptions.pin_based)
+                options.append(MockUpOptions.pin_middle)
             graphic_shapes = fpi.definition.shapes
             for shape in graphic_shapes:
                 if layer == shape.layer:

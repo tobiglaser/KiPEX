@@ -15,3 +15,8 @@ class Point3D():
         return sqrt((self.x - other.x)**2 + (self.y - other.y)**2)
     def distance3D(self, other: Point3D) -> float:
         return sqrt((self.x - other.x)**2 + (self.y - other.y)**2 + (self.z - other.z)**2)
+
+    def __add__(self, other: Point3D) -> Point3D:
+        return Point3D(self.x + other.x, self.y + other.y, self.z + other.z)
+    def __floordiv__(self, other: int):
+        return Point3D(self.x // other, self.y // other, self.z // other)
