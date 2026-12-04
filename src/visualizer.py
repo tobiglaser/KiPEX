@@ -244,6 +244,7 @@ class Visualizer():
         for element in self.translator.elements.values():
             if element.w_direction:
                 w_dir = element.w_direction
+                w_dir = (w_dir[0], -w_dir[1], w_dir[2])
             else:
                 delta = self.nodes[str(element.start)] - self.nodes[str(element.end)]
                 if np.isclose(delta[0], 0) and np.isclose(delta[1], 0):

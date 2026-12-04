@@ -49,10 +49,10 @@ class SubPanel(wx.Panel):
         if not self.bottom_sizer:
             self.bottom_sizer = wx.BoxSizer(wx.HORIZONTAL)
             self.border.Add(self.bottom_sizer, 1, wx.EXPAND)
-            self.left_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=left)
+            self.left_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=left, style=wx.CB_READONLY | wx.CB_SORT)
             self.bottom_sizer.Add(self.left_combobox, 1, wx.ALL | wx.EXPAND, 5)
             self.bottom_sizer.Add(wx.StaticText(self.border.GetStaticBox(), label=" - "), 0, wx.ALIGN_CENTER)
-            self.right_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=right)
+            self.right_combobox = wx.ComboBox(self.border.GetStaticBox(), value="", choices=right, style=wx.CB_READONLY | wx.CB_SORT)
             self.bottom_sizer.Add(self.right_combobox, 1, wx.ALL | wx.EXPAND, 5)
             self.bottom_sizer.AddSpacer(self.close_button.GetSize().Width + 2 * 5)
             if len(left) == 1:
