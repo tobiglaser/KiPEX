@@ -7,9 +7,10 @@ class PortPanel(wx.Panel):
         super().__init__(parent)
         self.components = components_pins
         border = wx.StaticBoxSizer(wx.VERTICAL, self, text)
+        border_box = border.GetStaticBox()
         self.SetSizer(border)
 
-        self.net_label = wx.StaticText(self, label="Net:")
+        self.net_label = wx.StaticText(border_box, label="Net:")
         border.Add(self.net_label, 0, wx.ALIGN_CENTER | wx.ALL, 5)
         self.net_label.Hide()
         
@@ -17,14 +18,14 @@ class PortPanel(wx.Panel):
         border.Add(fgs, 1, wx.EXPAND)
         fgs.AddGrowableCol(0, 1)
         fgs.AddGrowableCol(2, 1)
-        fgs.Add(wx.StaticText(self, label="Component"), 1, wx.ALIGN_CENTER | wx.TOP | wx.LEFT, 5)
+        fgs.Add(wx.StaticText(border_box, label="Component"), 1, wx.ALIGN_CENTER | wx.TOP | wx.LEFT, 5)
         fgs.AddSpacer(5)
-        fgs.Add(wx.StaticText(self, label="Pin"), 1, wx.ALIGN_CENTER | wx.TOP | wx.RIGHT, 5)
-        self.component_box = wx.ComboBox(self, style=wx.CB_READONLY | wx.CB_SORT, choices=list(components_pins.keys()))
+        fgs.Add(wx.StaticText(border_box, label="Pin"), 1, wx.ALIGN_CENTER | wx.TOP | wx.RIGHT, 5)
+        self.component_box = wx.ComboBox(border_box, style=wx.CB_READONLY | wx.CB_SORT, choices=list(components_pins.keys()))
         self.component_box.Bind(wx.EVT_COMBOBOX, self.on_component_select)
         fgs.Add(self.component_box, 1, wx.EXPAND | wx.TOP | wx.LEFT | wx.BOTTOM, 5)
         fgs.AddSpacer(5)
-        self.pin_box = wx.ComboBox(self, style=wx.CB_READONLY | wx.CB_SORT, value="")
+        self.pin_box = wx.ComboBox(border_box, style=wx.CB_READONLY | wx.CB_SORT, value="")
         self.pin_box.Disable()
         fgs.Add(self.pin_box, 1, wx.EXPAND | wx.TOP | wx.RIGHT | wx.BOTTOM, 5)
 

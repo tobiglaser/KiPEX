@@ -17,6 +17,10 @@ class LoopPanel(wx.ScrolledWindow):
         self.sizer.Add(self.add_button, 0, wx.EXPAND | wx.ALL, 10)
         self.add_button.Bind(wx.EVT_BUTTON, self.on_add)
         ll1.close_button.Bind(wx.EVT_BUTTON, self.on_loop_close)
+        self.FitInside()
+        ll_size = ll1.GetSize()
+        btn_width = self.add_button.GetSize().GetWidth()
+        self.SetMinSize(wx.Size(ll_size.GetWidth() + btn_width, ll_size.GetHeight()))
         
     def on_add(self, event: wx.Event) -> None:
         loop_number = len(self.loop_lists)
@@ -42,6 +46,9 @@ class LoopPanel(wx.ScrolledWindow):
 
 
 if __name__ == "__main__":
+    from kipy import KiCad
+    from gui_circuit_model import GuiCircuitModel
+    GuiCircuitModel.from_KiCad(KiCad().get_board())
     app = wx.App()
     frame = wx.Frame(None)
     LoopPanel(frame)

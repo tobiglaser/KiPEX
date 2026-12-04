@@ -92,6 +92,7 @@ if __name__ == "__main__":
     bs.Add(p1, 0, wx.ALL | wx.EXPAND, 5)
     p2 = SubPanel(sw, "Net", ["Z", "Y", "X"], {"X": ["1"], "Y": ["1", "2"], "Z": ["1", "2", "3"]})
     bs.Add(p2, 0, wx.ALL | wx.EXPAND, 5)
+    p2.expand_options(["A", "B"], ["C", "D"])
 
     frame.Show()
     app.MainLoop()

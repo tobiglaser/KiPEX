@@ -14,8 +14,9 @@ class LoopList(wx.Panel):
         self.last_net = ""
         self.closed = False
         self.border_sizer = wx.StaticBoxSizer(wx.VERTICAL, self, label=name)
+        border_box = self.border_sizer.GetStaticBox()
         name_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        self.name_field = wx.TextCtrl(self, value=name, style=wx.TE_PROCESS_ENTER)
+        self.name_field = wx.TextCtrl(border_box, value=name, style=wx.TE_PROCESS_ENTER)
         self.name_field.Bind(wx.EVT_TEXT_ENTER, lambda a: self.border_sizer.GetStaticBox().SetLabel(self.name_field.GetValue()))
         self.name_field.Bind(wx.EVT_KILL_FOCUS, lambda a: self.border_sizer.GetStaticBox().SetLabel(self.name_field.GetValue()))
         name_sizer.Add(self.name_field, 1, wx.EXPAND | wx.LEFT | wx.BOTTOM, 5)
@@ -25,7 +26,7 @@ class LoopList(wx.Panel):
         self.border_sizer.Add(name_sizer, 0, wx.EXPAND, 0)
         self.SetSizer(self.border_sizer)
 
-        self.scroll = wx.ScrolledWindow(self, style=wx.VSCROLL)
+        self.scroll = wx.ScrolledWindow(border_box, style=wx.VSCROLL)
         self.scroll.SetScrollRate(0, 10)
         self.list = wx.BoxSizer(wx.VERTICAL)
         self.scroll.SetSizer(self.list)
@@ -40,7 +41,7 @@ class LoopList(wx.Panel):
         self.source_panel.pin_box.Bind(wx.EVT_COMBOBOX, handler=self.on_pin_selected)
         self.sink_panel.pin_box.Bind(wx.EVT_COMBOBOX, handler=self.on_pin_selected)
 
-        self.completenes_hint = wx.StaticText(self, label="Loop Open ❌")
+        self.completenes_hint = wx.StaticText(border_box, label="Loop Open ❌")
         self.border_sizer.Add(self.completenes_hint, 0, wx.ALIGN_CENTER | wx.LEFT | wx.BOTTOM | wx.RIGHT, 5)
 
     def on_subpanel_close(self, event: wx.Event) -> None:

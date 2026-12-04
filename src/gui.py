@@ -63,6 +63,7 @@ class App(wx.App):
         self.net_config_panel = ConfigPanel(net_page, self.settings, self.project_name, self.on_run_fh, lambda: self.on_generate("net"))
         net_sizer.Add(self.net_config_panel, 0, wx.EXPAND | wx.ALL, 10)
         self.notebook.AddPage(net_page, "From Nets", True)
+        net_page.Layout()
 
         loop_sizer = wx.BoxSizer()
         loop_page = wx.Panel(self.notebook)
@@ -72,9 +73,12 @@ class App(wx.App):
         self.loop_config_panel = ConfigPanel(loop_page, self.settings, self.project_name, self.on_run_fh, lambda: self.on_generate("loop"))
         loop_sizer.Add(self.loop_config_panel, 0, wx.EXPAND | wx.ALL, 10)
         self.notebook.AddPage(loop_page, "Loop Mode", False)
+        loop_page.Layout()
 
         self.results_page = ResultsPanel(self.notebook)
         self.notebook.AddPage(self.results_page, "Results", False)
+        self.results_page.Layout()
+        self.notebook.Layout()
 
         self.fh_runner = Executer(self.frame, self.log_area, None, self.on_fh_state)
         self.fh_running = False
@@ -422,6 +426,9 @@ class App(wx.App):
 
 
 if __name__ == "__main__":
+    from kipy import KiCad
+    from gui_circuit_model import GuiCircuitModel
+    GuiCircuitModel.from_KiCad(KiCad().get_board())
     app = App()
     #app.set_viewport(25.4, 0, 50.8, 0)
     #app.set_layers(["a","b","c","d","e", "f", "g", "h", "i", "j", "k", "l"])
