@@ -159,7 +159,7 @@ class LoopList(wx.Panel):
             #    self.GetParent().FitInside()
             #    event.Skip()
             #    return
-            elif source == subpanel.combobox2 and (mode == MockUpOptions.pin_based.name or mode == MockUpOptions.pin_middle.name):
+            elif source == subpanel.combobox2 and (mode == MockUpOptions.pins_direct.name or mode == MockUpOptions.pins_middle.name):
                 gcm = GuiCircuitModel.get_instance()
                 component = subpanel.combobox.GetValue()
                 pins_w_nets = gcm.get_component_pins_w_nets(component)
@@ -185,7 +185,7 @@ class LoopList(wx.Panel):
 
         if subpanel.combobox2: # is component
             gcm = GuiCircuitModel.get_instance()
-            if subpanel.combobox2.GetValue() == MockUpOptions.pin_based.name or subpanel.combobox2.GetValue() == MockUpOptions.pin_middle.name:
+            if subpanel.combobox2.GetValue() == MockUpOptions.pins_direct.name or subpanel.combobox2.GetValue() == MockUpOptions.pins_middle.name:
                 if not subpanel.left_combobox.GetValue() or not subpanel.right_combobox.GetValue():
                     event.Skip()
                     return

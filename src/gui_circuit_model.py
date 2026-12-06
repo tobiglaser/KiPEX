@@ -123,9 +123,8 @@ class GuiCircuitModel():
             if len(fpi.definition.pads) == 2:
                 options.append(MockUpOptions.direct)
             else:
-                options.append(MockUpOptions.net_based)
-                options.append(MockUpOptions.pin_based)
-                options.append(MockUpOptions.pin_middle)
+                options.append(MockUpOptions.pins_direct)
+                options.append(MockUpOptions.pins_middle)
             graphic_shapes = fpi.definition.shapes
             for shape in graphic_shapes:
                 if layer == shape.layer:

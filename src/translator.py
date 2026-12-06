@@ -28,9 +28,8 @@ class ViaMode(Enum):
 class MockUpOptions(Enum):
     mock_up = 0
     direct = 1
-    net_based = 2
-    pin_based = 3
-    pin_middle = 4
+    pins_direct = 3
+    pins_middle = 4
 
 @dataclass
 class CopperZone():
@@ -291,7 +290,7 @@ class Translator():
                     if polycount == 1:
                         self.bridging_footprints.append((fpi, mode, []))
                         return
-                elif mode == MockUpOptions.pin_based or mode == MockUpOptions.pin_middle:
+                elif mode == MockUpOptions.pins_direct or mode == MockUpOptions.pins_middle:
                     self.bridging_footprints.append((fpi, mode, pins))
                     return
 
@@ -614,7 +613,7 @@ class Translator():
 
     def footprints_direct(self, pad_mode: str) -> None:
         for fp, mode, pins in self.bridging_footprints:
-            if mode != MockUpOptions.direct and mode != MockUpOptions.pin_based and mode != MockUpOptions.pin_middle:
+            if mode != MockUpOptions.direct and mode != MockUpOptions.pins_direct and mode != MockUpOptions.pins_middle:
                 continue
 
             start_pad = None
@@ -641,7 +640,7 @@ class Translator():
             end_node = self.find_node_for_bridging(end_pad, fp.layer, pad_mode)
             end_pos = end_node.position
 
-            if mode == MockUpOptions.pin_middle:
+            if mode == MockUpOptions.pins_middle:
                 middle_pos = Point3D(fp.position.x, fp.position.y, self.zs[fp.layer])
             else:
                 middle_pos = (end_pos + start_pos) // 2
