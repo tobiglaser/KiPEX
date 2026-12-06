@@ -670,6 +670,8 @@ class Translator():
             self.elements[start_node.position, up_pos] = up_element
             # go middle
             middle_pos = Point3D(middle_pos.x, middle_pos.y, middle_pos.z + height)
+            if self.nodes.get(middle_pos):
+                raise Exception(f"The middle point of any component (here {fp.reference_field.text.value}) can only be used once.")
             self.node_index += 1
             middle_node = Node(self.node_index, "Bridge", middle_pos)
             self.nodes[middle_pos] = middle_node

@@ -20,7 +20,7 @@ class LoopList(wx.Panel):
         self.name_field.Bind(wx.EVT_TEXT_ENTER, lambda a: self.border_sizer.GetStaticBox().SetLabel(self.name_field.GetValue()))
         self.name_field.Bind(wx.EVT_KILL_FOCUS, lambda a: self.border_sizer.GetStaticBox().SetLabel(self.name_field.GetValue()))
         name_sizer.Add(self.name_field, 1, wx.EXPAND | wx.LEFT | wx.BOTTOM, 5)
-        self.close_button = wx.BitmapButton.NewCloseButton(self, self.Id)
+        self.close_button = wx.BitmapButton.NewCloseButton(border_box, self.Id)
         
         name_sizer.Add(self.close_button, 0, wx.ALIGN_CENTER | wx.ALL, 10)
         self.border_sizer.Add(name_sizer, 0, wx.EXPAND, 0)
