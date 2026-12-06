@@ -39,6 +39,7 @@ class App(wx.App):
         bmp = wx.Bitmap(png_path, wx.BITMAP_TYPE_PNG)
         icon = wx.Icon(bmp)
         self.frame.SetIcon(icon)
+        self.frame.Bind(wx.EVT_CLOSE, self.OnClose)
         
         self.splitter = wx.SplitterWindow(self.frame, style=wx.SP_3D|wx.SP_THIN_SASH|wx.SP_NO_XP_THEME|wx.SP_LIVE_UPDATE)
         self.splitter.SetSashGravity(0.35)
@@ -86,6 +87,11 @@ class App(wx.App):
 #        self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.on_page_change)
 
         return True
+
+    def OnClose(self, event) -> None:
+        if self.fh_running:
+            self.fh_runner.kill_FH()
+        event.Skip()
 
 #    def on_page_change(self, event: wx.BookCtrlEvent) -> None:
 #        self.notebook.GetPage(event.GetSelection()).Fit()
