@@ -1,8 +1,8 @@
 {
     "$schema": "https://go.kicad.org/pcm/schemas/v2",
-    "name": "Parasitic Extraction",
+    "name": "KiPEX: Parasitic Extraction",
     "description": "FastHenry Interface for RL-Extraction",
-    "description_full": "",
+    "description_full": "KiPEX extracts parasitic resistance and inductance of PCB copper features using the FastHenry field solver. It translates selected nets, pads and current loops from the KiCad PCB editor into FastHenry models, visualizes them, runs frequency sweeps, presents the resulting R/L tables and exports ready-to-use SPICE subcircuits.",
     "identifier": "com.github.tobiglaser.KiPEX",
     "type": "plugin",
     "author": {
@@ -20,8 +20,10 @@
         {
             "kicad_version": "9.0.0",
             "runtime": "ipc",
+            "status": "testing",
             "platforms": [
                 "windows",
+                "macos",
                 "linux"
             ]
         }
