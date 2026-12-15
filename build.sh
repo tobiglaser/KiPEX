@@ -14,8 +14,9 @@ env
 
 rm -rf build/*
 mkdir -p build/plugins/icons
+mkdir -p build/resources
 
-cp -rv resources/ build/
+cp -v resources/icon.png build/resources/
 cp -v resources/icon.png build/plugins/icons/
 cp -v src/icons/*.png build/plugins/icons/
 cp -v src/*.py build/plugins/
